@@ -56,7 +56,7 @@ uppbuilder TargetPackage -v
 
 ### 2. Multi-Assembly Resolution
 `uppbuilder` automatically constructs the multi-assembly search tree. When run from any repository, it scans and chains roots in the following priority:
-1. `BazaarCore/patched-uppsrc` (patched upstream Core and foundation)
+1. `BazaarCore/staged/uppsrc` (patched upstream Core and foundation)
 2. `BazaarCore/uppsrc` (modular packages: `Core/Ext`, `Docking`, `Terminal`, `Manager`, `VirtualGui`)
 3. `SuperIntelligence/uppsrc` or `SuperIntelligence` (AI and agent infrastructure: `SweAgent`)
 4. `CommandCenter/uppsrc` or `CommandCenter` (DropTerm and terminal multiplexing)
@@ -140,22 +140,22 @@ uppbuilder TargetPackage --patch patches/0001-upphub-fix.patch
 When maintaining `BazaarCore` or synchronizing with upstream `ultimatepp`:
 
 ### 1. Apply Patches & Restructure (`--apply-patches`)
-Materializes `patched-uppsrc` from pristine `ultimatepp/uppsrc` and applies all surgical patches:
+Materializes `staged/uppsrc` from pristine `ultimatepp/uppsrc` and applies all surgical patches:
 ```bash
 cd /path/to/BazaarCore
 uppbuilder --apply-patches \
   --upstream /path/to/ultimatepp/uppsrc \
-  --applied-patches /path/to/BazaarCore/patched-uppsrc \
+  --staged-dir /path/to/BazaarCore/staged/uppsrc \
   -v
 ```
 
 ### 2. Generate Surgical Patches (`--make-patches`)
-Reverse-diffs modifications made in `patched-uppsrc` back into unified diffs inside `patches/`:
+Reverse-diffs modifications made in `staged/uppsrc` back into unified diffs inside `patches/`:
 ```bash
 cd /path/to/BazaarCore
 uppbuilder --make-patches \
   --upstream /path/to/ultimatepp/uppsrc \
-  --applied-patches /path/to/BazaarCore/patched-uppsrc
+  --staged-dir /path/to/BazaarCore/staged/uppsrc
 ```
 
 ---
