@@ -46,7 +46,7 @@ To avoid merging/unmerging, persist a lightweight index mapping logical paths to
       "path": "Ecs|Player",
       "sources": [ { "pkg_hash": ..., "file_hash": ... } ],
       "metadata": {
-        "router": { "...": "RouterSchema" }
+        "router": { "...": "RouterSchema (defined by Eon, Ecs/Interface.h)" }
       }
     }
   ]

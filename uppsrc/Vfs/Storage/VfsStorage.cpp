@@ -4,6 +4,13 @@
 
 NAMESPACE_UPP
 
+static Value RouterLookupValue(const ValueMap& map, const char* key) {
+	int idx = map.Find(Value(String(key)));
+	if (idx >= 0)
+		return map.GetValue(idx);
+	return Value();
+}
+
 void Jsonize(JsonIO& io, SourceRef& ref) {
 	int64 pkg_h = (int64)ref.pkg_hash;
 	int64 file_h = (int64)ref.file_hash;
