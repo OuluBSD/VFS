@@ -21,10 +21,27 @@ VfsTreeApp::~VfsTreeApp() {
 	ClearExtensionCtrl();
 }
 
+void VfsTreeApp::UseExternalPanes() {
+	if(splitter.GetParent() != this)
+		return;
+	splitter.RemoveChild(&tree);
+	splitter.RemoveChild(&right_pane);
+	RemoveChild(&splitter);
+}
+
 void VfsTreeApp::SetRoot(const String& name, hash_t type_hash) {
-	root.Destroy();
+	ClearExtensionCtrl();
+	tree_nodes.Clear();
+	tree.Clear();
+	root.ClearExtDeep();
+	root.sub.Clear();
+	root.ext.Clear();
 	root.id = name;
+	root.value = Null;
 	root.type_hash = type_hash;
+	root.serial = 0;
+	root.file_hash = 0;
+	root.pkg_hash = 0;
 	if (type_hash) {
 		root.ext = VfsValueExtFactory::Create(type_hash, root);
 	}
@@ -34,6 +51,8 @@ void VfsTreeApp::SetRoot(const String& name, hash_t type_hash) {
 void VfsTreeApp::SyncTree() {
 	int prev_cursor = tree.GetCursor();
 	String prev_id;
+	bool prev_was_root = prev_cursor >= 0 && prev_cursor < tree_nodes.GetCount() &&
+	                     tree_nodes[prev_cursor] == &root;
 	if (prev_cursor >= 0 && prev_cursor < tree_nodes.GetCount() && tree_nodes[prev_cursor])
 		prev_id = tree_nodes[prev_cursor]->id;
 
@@ -41,14 +60,16 @@ void VfsTreeApp::SyncTree() {
 	tree_nodes.Clear();
 
 	int root_id = tree.Add(0, Null, root.id.IsEmpty() ? "Workspace" : root.id);
-	tree_nodes.Add(&root);
+	while(tree_nodes.GetCount() <= root_id)
+		tree_nodes.Add(nullptr);
+	tree_nodes[root_id] = &root;
 
 	for (int i = 0; i < root.sub.GetCount(); i++)
 		SyncSubTree(root_id, root.sub[i]);
 
 	tree.OpenDeep(root_id);
 
-	if (!prev_id.IsEmpty()) {
+	if (!prev_id.IsEmpty() && !prev_was_root) {
 		for (int i = 0; i < tree_nodes.GetCount(); i++) {
 			if (tree_nodes[i] && tree_nodes[i]->id == prev_id) {
 				tree.SetCursor(i);
@@ -73,7 +94,9 @@ void VfsTreeApp::SyncSubTree(int parent_id, VfsValue& node) {
 	}
 
 	int item_id = tree.Add(parent_id, Null, label);
-	tree_nodes.Add(&node);
+	while(tree_nodes.GetCount() <= item_id)
+		tree_nodes.Add(nullptr);
+	tree_nodes[item_id] = &node;
 
 	for (int i = 0; i < node.sub.GetCount(); i++)
 		SyncSubTree(item_id, node.sub[i]);
@@ -256,7 +279,18 @@ bool VfsTreeApp::LoadTree(const String& path) {
 	if (!LoadFromJson(loaded, json))
 		return false;
 
-	root.Destroy();
+	ClearExtensionCtrl();
+	tree_nodes.Clear();
+	tree.Clear();
+	root.ClearExtDeep();
+	root.sub.Clear();
+	root.ext.Clear();
+	root.id.Clear();
+	root.value = Null;
+	root.type_hash = 0;
+	root.file_hash = 0;
+	root.pkg_hash = 0;
+	root.serial = 0;
 	root.Assign(nullptr, loaded);
 	current_file_path = path;
 	SyncTree();

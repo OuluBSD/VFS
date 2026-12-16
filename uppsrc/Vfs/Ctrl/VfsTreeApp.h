@@ -26,6 +26,9 @@ public:
 	VfsTreeApp();
 	virtual ~VfsTreeApp();
 
+	// Detaches the tree and content pane for applications that place them separately.
+	void                 UseExternalPanes();
+
 	void                 SetRoot(const String& name = "Workspace", hash_t type_hash = 0);
 	VfsValue&            GetRoot() { return root; }
 	TreeCtrl&            GetTree() { return tree; }

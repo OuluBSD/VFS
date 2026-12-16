@@ -159,6 +159,14 @@ GUI_APP_MAIN {
 	}
 
 	win.app.SyncTree();
+	ASSERT(win.app.GetSelectedNode() == &root.sub[0]);
+	int root_item = win.app.tree.GetChild(0, 0);
+	ASSERT(root_item > 0);
+	int second_item = win.app.tree.GetChild(root_item, 1);
+	win.app.tree.SetCursor(second_item);
+	ASSERT(win.app.GetSelectedNode() == &root.sub[1]);
+	win.app.tree.SetCursor(root_item);
+	ASSERT(win.app.GetSelectedNode() == &root);
 
 	const Vector<String>& cmd = CommandLine();
 	if (cmd.GetCount() > 0 && cmd[0] == "--test") {
@@ -177,6 +185,12 @@ GUI_APP_MAIN {
 		bool load_ok = win.app.LoadTree(temp_file);
 		ASSERT(load_ok);
 		ASSERT(win.app.GetRoot().id == "DemoWorkspace");
+		ASSERT(win.app.GetSelectedNode());
+		ASSERT(win.app.GetSelectedNode()->id == "Documents");
+
+		win.app.NewTree("FreshWorkspace");
+		ASSERT(win.app.GetRoot().id == "FreshWorkspace");
+		ASSERT(win.app.GetRoot().sub.IsEmpty());
 
 		DeleteFile(temp_file);
 		Cout() << "VfsWorkbenchDemo: Automated self-test passed successfully!\n";
